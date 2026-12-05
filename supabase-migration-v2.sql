@@ -52,3 +52,23 @@ using (
       and h.user_id = auth.uid()
   )
 );
+
+-- Allow users to edit notes on their own completion rows.
+drop policy if exists "Users can update own completion notes" on public.completions;
+create policy "Users can update own completion notes"
+on public.completions for update
+to authenticated
+using (
+  exists (
+    select 1 from public.habits h
+    where h.id = completions.habit_id
+      and h.user_id = auth.uid()
+  )
+)
+with check (
+  exists (
+    select 1 from public.habits h
+    where h.id = completions.habit_id
+      and h.user_id = auth.uid()
+  )
+);
